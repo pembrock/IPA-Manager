@@ -1,0 +1,34 @@
+{
+  "ideviceinstaller-GPL-2.txt": {
+    "url": "https://raw.githubusercontent.com/libimobiledevice/ideviceinstaller/1.2.0/COPYING",
+    "sha256": "7619c753cac95d4740220223bde48a032606fcaccde5e546f9bc444c81ab356d"
+  },
+  "libimobiledevice-GPL-2.txt": {
+    "url": "https://raw.githubusercontent.com/libimobiledevice/libimobiledevice/fa0f791/COPYING",
+    "sha256": "7619c753cac95d4740220223bde48a032606fcaccde5e546f9bc444c81ab356d"
+  },
+  "libimobiledevice-LGPL-2.1.txt": {
+    "url": "https://raw.githubusercontent.com/libimobiledevice/libimobiledevice/fa0f791/COPYING.LESSER",
+    "sha256": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c"
+  },
+  "libplist-LGPL-2.1.txt": {
+    "url": "https://raw.githubusercontent.com/libimobiledevice/libplist/2.8.0/COPYING.LESSER",
+    "sha256": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c"
+  },
+  "libusbmuxd-LGPL-2.1.txt": {
+    "url": "https://raw.githubusercontent.com/libimobiledevice/libusbmuxd/master/COPYING",
+    "sha256": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c"
+  },
+  "glue-LGPL-2.1.txt": {
+    "url": "https://raw.githubusercontent.com/libimobiledevice/libimobiledevice-glue/master/COPYING",
+    "sha256": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c"
+  },
+  "mbedtls-Apache-2.0.txt": {
+    "url": "https://raw.githubusercontent.com/Mbed-TLS/mbedtls/mbedtls-3.6.7/LICENSE",
+    "sha256": "9b405ef4c89342f5eae1dd828882f931747f71001cfba7d114801039b52ad09b"
+  },
+  "libzip-BSD.txt": {
+    "url": "https://raw.githubusercontent.com/nih-at/libzip/main/LICENSE",
+    "sha256": "84a3444c82344fe8e6e13e5745a3e74dc13abd714d307aa0eb41ae26e51f9ae7"
+  }
+}

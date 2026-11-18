@@ -1,0 +1,4 @@
+// GitHub repository is planned; no release is published by the build.
+// $() prevents xcconfig from treating the URL as a comment.
+IPA_UPDATE_FEED_URL = https:/$()/github.com/pembrock/IPA-Manager/releases/latest/download/appcast.xml
+#include? "Updates.local.xcconfig"

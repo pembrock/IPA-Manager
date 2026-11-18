@@ -1,0 +1,43 @@
+{
+  "downloader": {
+    "repository": "https://github.com/kda2495/IPA_Downloader",
+    "release": "4.4.3",
+    "commit": "83246aeb8a790548eef7ece1bb8d2bc808a3c1bf",
+    "binaries": {
+      "MainApp/macOS_amd64/idevice_id": "c76abdf9562cc0bd89a37a0e4262de410e62838cb041857b1df47c2ab11446c6",
+      "MainApp/macOS_amd64/ideviceinfo": "ec016d395861814a5dabf2827c678b8d1d8fe04d7ff64102a62d5af11bb76c65",
+      "MainApp/macOS_amd64/ideviceinstaller": "593809802d46ebf29e4202d605a532c3957586ca4198185edef9df55fb9683e8",
+      "MainApp/macOS_amd64/ipatool-cpp-macOS-amd64": "acf05a946e27c0d8510b17d87e29ad28e079b087bb6208d455814912bd9dca4c",
+      "MainApp/macOS_amd64/libimobiledevice-1.0.6.dylib": "2a47efefa97c86acb522e8559fdc16376a5059689d9852f4716fc731bc7911cc",
+      "MainApp/macOS_amd64/libplist-2.0.12.dylib": "2ca8c1b027b11943aa7866dde61082695c6e658fe564358878f5fb631f33c051",
+      "MainApp/macOS_arm64/idevice_id": "1bdef9272bfb27aace42afa472d76147417b6e6c04d41e8724215a252b0053f2",
+      "MainApp/macOS_arm64/ideviceinfo": "1309343111c14a1752e47c5cd3985c5b753a739223e2db67b5f92419977420fb",
+      "MainApp/macOS_arm64/ideviceinstaller": "490a6a676e278fb15cd3c2c1454e4f5ffad70c545d9b4b14360c74b89f4cfbaf",
+      "MainApp/macOS_arm64/ipatool-cpp-macOS-arm64": "a3b9b6db81dc16a06212a6024f1450c05518b9bd0128efeb85e98e9d150c1cc5",
+      "MainApp/macOS_arm64/libimobiledevice-1.0.6.dylib": "daed46d7be6ee49175df2245390f66816e9df64282119f8bd32f396074d2b074",
+      "MainApp/macOS_arm64/libplist-2.0.12.dylib": "75a1335f455e535a7dc52fe34440bdeeaa03a0fd0b0139b8c900ed41cb18453c"
+    },
+    "archive_url": "https://github.com/kda2495/IPA_Downloader/releases/download/4.4.3/IPA_Downloader_4.4.3.zip",
+    "archive_sha256": "ea15dde2833e86ddf682b3d99476bb119f25617b7969a8873448a46a3ee23e93",
+    "script_sha256": "c3aa93e7e1b35eec510a668103aef3969522efbd2a484c67ce6bfe2af47d37a8",
+    "payload_sha256": {
+      "Vendor/IPA_Downloader.ps1": "c3aa93e7e1b35eec510a668103aef3969522efbd2a484c67ce6bfe2af47d37a8",
+      "Vendor/README_EN.md": "af0d352cd8acc77b5861663063b66a4a2aaa04eecf2ce892d070af215f4e9c67",
+      "Vendor/Start_IPA_Downloader_macOS.command": "a2c191e378f8db6f818ffb1f8fe50123ab8cb809b67c508ff51655d0c8e6591d",
+      "Resources/DownloaderCore.psm1": "84b438754d1e4983d23c7487574332819296a78c947b257df77b389c6868c8b0",
+      "Resources/AppsList.txt": "f3b3319af1302d177418726f6a74df60476a544a135d9ca38b229c78cba3f1ba",
+      "Resources/Warning.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "powershell": {
+    "version": "7.5.4",
+    "architecture": "osx-arm64",
+    "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.5.4/powershell-7.5.4-osx-arm64.tar.gz",
+    "sha256": "3aaadd7ca62f1e4dbe59145b6af24e926d61f8da8a4782bc535e500c184135f0"
+  },
+  "deployment": {
+    "target": "macOS 27.0",
+    "tested_host": "macOS 27.2 arm64",
+    "intel": "binary included; app/runtime unverified"
+  }
+}
