@@ -1,17 +1,9 @@
-# Принятая версия IPA Manager для macOS
+# macOS: компоненты и сборка
 
-**0.2.0 (4) · Apple Silicon · ручная приёмка PASS 7/7**
+Ветка macOS IPA Manager 0.2.0 (4) рассчитана на Apple Silicon (arm64). Используются IPA Downloader 4.6.5, ipatool-cpp 1.3.8 и Sparkle 2.
 
-Пользователь подтвердил все семь сценариев. Результат зафиксирован 14 декабря 2026 года.
+Приложение предоставляет работу с Apple Account, историей покупок, скачиванием текущих и исторических версий IPA, локальной библиотекой и установкой IPA на iPhone через USB.
 
-| Сценарий | Результат |
-|---|---|
-| Запуск SwiftUI и открытие настроек | PASS |
-| Вход в Apple Account и восстановление сессии | PASS |
-| Загрузка истории покупок | PASS |
-| Скачивание последней версии IPA | PASS |
-| Выбор и скачивание старых версий IPA | PASS |
-| Обнаружение iPhone по USB | PASS |
-| Установка IPA на iPhone | PASS |
+Версии backend закреплены в [UPSTREAM.lock.json](../macos/UPSTREAM.lock.json). Рецепты сборки и проверок USB-инструментов находятся в [DEVICE-TOOLS.md](DEVICE-TOOLS.md), описание macOS-проекта — в [macos/README.md](../macos/README.md).
 
-Локальный тег `v0.2.0-build4-functional` указывает на `aebf7ba01010e1879c294bf974a3c6cd9c584d06` в ветке `codex/backend-4.6.5`. Версии компонентов закреплены в [UPSTREAM.lock.json](../macos/UPSTREAM.lock.json) — IPA Downloader 4.6.5 и ipatool-cpp 1.3.8. См. также [рецепт сборки USB](DEVICE-TOOLS.md), [манифест принятой сборки](RECOVERY-03-runtime.json). Ручная приёмка проведена после RECOVERY-03.
+В GitHub публикуются исходники. Двоичные релизы пока не опубликованы из-за неурегулированных вопросов по условиям распространения сторонних компонентов. См. [уведомления о зависимостях](../macos/Resources/ThirdPartyNotices/README.md).
