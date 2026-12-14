@@ -1,14 +1,13 @@
 # IPA Manager for macOS
 
-**IPA Manager 0.2.0 (4)** для macOS использует IPA Downloader 4.6.5 и ipatool-cpp 1.3.8. [Ручная приёмка PASS 7/7 · v0.2.0-build4-functional](../docs/FUNCTIONAL_BASELINE.md)
+**IPA Manager 0.2.0 (4)** для macOS использует IPA Downloader 4.6.5 и ipatool-cpp 1.3.8.
 
 Для сборки на Apple Silicon с macOS 27 и Xcode 27 следуйте [пошаговой инструкции](../docs/DEVICE-TOOLS.md). Она включает подготовку Sparkle и PowerShell, сборку USB-инструментов, Debug, Release и офлайн-тесты. Команды выполняются из каталога `macos/`. Готовое приложение находится в `build/IPA Manager.app`. Подпись локальная ad hoc. Публичных бинарных выпусков нет.
 
 Зависимости загружаются с официальных страниц релизов и проверяются по SHA-256. Они остаются локально. Xcode-проект уже включён в исходники.
 
-[Отчёт о переходе на 4.6.5](../BACKEND-UPDATE-4.6.5.md)
 
-## История реализации и проверок
+## Архитектура
 
 Нативный SwiftUI/Xcode проект, использующий **неизменённые ipatool binaries из IPA Downloader 4.6.5**. Прямых Apple API запросов и собственной установки IPA нет. Deployment target 27.0; фактическая среда сборки: macOS 27.2, Xcode 27.2, Apple Silicon. Совместимость с более старыми macOS или Intel не заявляется.
 
@@ -31,7 +30,7 @@ USB-инструменты arm64 собраны из закреплённых и
 
 Installer определяет прежний flag-based или subcommand-based CLI по `--help`. Команды установки и USB protocol сохранены. Панель показывает приложение, устройство, реальные проценты installer или indeterminate progress, итог и отмену. Оформление выбирается в настройках и сохраняется между запусками.
 
-`Tools/build-app.sh` проверяет весь Mach-O runtime, относительные dylib dependencies, права и подпись, запускает offline help с контролируемым PATH и `DYLD_PRINT_LIBRARIES`. Подробности и ограничения (чистая macOS, физическая установка, публичное распространение) — в [UI-06.md](../docs/UI-06.md). Сборка сейчас проверяется на Apple Silicon/macOS 27.2; Intel PowerShell runtime не включён.
+`Tools/build-app.sh` проверяет весь Mach-O runtime, относительные dylib dependencies, права и подпись, запускает offline help с контролируемым PATH и `DYLD_PRINT_LIBRARIES`. Требования к сборке USB-инструментов и проверки описаны в [DEVICE-TOOLS.md](../docs/DEVICE-TOOLS.md). Сборка сейчас проверяется на Apple Silicon/macOS 27.2; Intel PowerShell runtime не включён.
 
 ## Использование
 

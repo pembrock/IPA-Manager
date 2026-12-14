@@ -1,6 +1,6 @@
 # USB-инструменты для IPA Manager 0.2.0 (4)
 
-Исходная база приложения — 417a251. Неизменённый ipatool-cpp 1.3.8 берётся из IPA Downloader 4.6.5 по UPSTREAM.lock.json. Инструменты iPhone собираются независимо из восьми архивов, перечисленных в [sources.json](../macos/Tools/device-tools/sources.json). На машине сборки нужны Apple Silicon, Xcode с SDK macOS 27, Python 3.9+, GNU Autoconf, Automake, GNU Libtool (glibtoolize), pkg-config и CMake. Проверенные версии перечислены в [toolchain-reference.txt](../macos/Tools/device-tools/toolchain-reference.txt). Используйте путь без пробелов для Autotools и среду с доступом к sysctl kern.argmax.
+Неизменённый ipatool-cpp 1.3.8 берётся из IPA Downloader 4.6.5 по UPSTREAM.lock.json. Инструменты iPhone собираются независимо из восьми архивов, перечисленных в [sources.json](../macos/Tools/device-tools/sources.json). На машине сборки нужны Apple Silicon, Xcode с SDK macOS 27, Python 3.9+, GNU Autoconf, Automake, GNU Libtool (glibtoolize), pkg-config и CMake. Проверенные версии перечислены в [toolchain-reference.txt](../macos/Tools/device-tools/toolchain-reference.txt). Используйте путь без пробелов для Autotools и среду с доступом к sysctl kern.argmax.
 
 ## Сборка из чистого клона
 
@@ -19,9 +19,9 @@ Tools/build-app.sh
 Tools/device-tools/check-arm64.sh build/arm64 'build/IPA Manager.app/Contents/Resources/MainApp/macOS_arm64'
 ```
 
-Без --arm-build подготовка сама вызывает build.py во временном каталоге. Вариант выше сохраняет заголовки для теста и архивы для упаковки. Для автономного комплекта исходников USB используйте Tools/device-tools/package-source.sh build/arm64 device-sources.tar.gz. Хеши отдельных Mach-O после повторной компиляции могут меняться. Для каждой сборки stage.py формирует новый DEVICE-02-runtime.json. Эталонный снимок этой сборки хранится в docs/RECOVERY-03-runtime.json. Проверка сверяет конкретный комплект с его собственным манифестом и закреплёнными хешами исходников и CLI.
+Без --arm-build подготовка сама вызывает build.py во временном каталоге. Вариант выше сохраняет заголовки для теста и архивы для упаковки. Для автономного комплекта исходников USB используйте Tools/device-tools/package-source.sh build/arm64 device-sources.tar.gz. Хеши отдельных Mach-O после повторной компиляции могут меняться. Для каждой сборки stage.py формирует собственный DEVICE-02-runtime.json. Проверка сверяет конкретный комплект с его собственным манифестом и закреплёнными хешами исходников и CLI.
 
-## История и ограничения
+## Ограничения и проверка TLS
 
 Скрипт recovery/check-patches.py воспроизводит оба патча DEVICE-01.1 в одноразовой копии и сверяет SHA-256.
 
