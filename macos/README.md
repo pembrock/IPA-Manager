@@ -65,4 +65,4 @@ Keychain restore материализует исходные файлы в `~/.i
 
 Проверены: сборка Debug/Release; запуск процесса `.app`; запуск portable PowerShell из app bundle; pinned binary hashes; Unicode и parsing; literal argv; PTY input/cancel; чтение metadata IPA; допустимый framework symlink и отклонение symlink Info.plist; исходные Get-Account-Apps/Get-Purchased-Apps/Save-Account-List с full default/incremental/error cache; bridge с mock CLI. Fixtures не содержат реальных аккаунтов.
 
-Результаты ручной приёмки перечислены в [таблице сценариев](../docs/FUNCTIONAL_BASELINE.md). Intel и более ранние macOS не поддерживаются. Developer ID и нотариализация не проверены.
+Intel и более ранние macOS не поддерживаются. Developer ID и нотариализация не проверены.
