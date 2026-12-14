@@ -1,0 +1,14 @@
+Original unmodified Windows x64 files from IPA Downloader 4.6.5:
+https://github.com/kda2495/IPA_Downloader/releases/download/4.6.5/IPA_Downloader_4.6.5.zip
+Archive SHA-256 4f61caad3af6392c5f3dc68483c99837d086be67ea3ff54d95a6693f300f585e
+Downloader commit 3c31038ebb54ed761f00a934df1ea70fe852d0ba
+Windows binary hashes and PE import closure: docs/backend-dependencies.json.
+ipatool-cpp original source: https://github.com/Sorvigolova/ipatool
+Device utilities: GPL-2.0-or-later. libimobiledevice/libplist: LGPL-2.1-or-later.
+Included license texts originated in the reference package. Their macOS binary
+revision claims do not certify Windows binary revisions. Exact Windows static
+dependency versions and corresponding source/relinkable objects remain pending.
+Do not publish this installer as a license-complete public distribution until
+those upstream source obligations are satisfied.
+Apple Mobile Device Support and Apple Devices are not bundled.
+No PowerShell or Python runtime is used or bundled.

@@ -1,0 +1,32 @@
+[
+  {
+    "Algorithm": "SHA256",
+    "Hash": "28C2103F903072EFB3D90419F2254E4021EB54BD6D3D206AC02E77578558FA46",
+    "Path": "vendor\\windows_amd64\\idevice_id.exe"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "173FFE6F876044DABB24A2689D7B0E89642F4EDEE90A59B12325D863E2A49E51",
+    "Path": "vendor\\windows_amd64\\ideviceinfo.exe"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "8E5FF1B5CC12628F909B9FE4E17D35946761F27B1460A09EFD73B6FB776B110B",
+    "Path": "vendor\\windows_amd64\\ideviceinstaller.exe"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "E54BAFF25E21734B977433116FB05EA04AE497528B4E70564094F6928A5B4BA5",
+    "Path": "vendor\\windows_amd64\\ipatool-cpp-windows-amd64.exe"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "CA78CE68F50F77E08ECE6BE1310097470B63B797D4694486933AB69DF7DB9D54",
+    "Path": "vendor\\windows_amd64\\libimobiledevice-1.0.dll"
+  },
+  {
+    "Algorithm": "SHA256",
+    "Hash": "12AFD1C8BEDE7B7018EB572F08F8D6BBA8E637DF60C01202A83DF283F36FF428",
+    "Path": "vendor\\windows_amd64\\libplist-2.0.dll"
+  }
+]

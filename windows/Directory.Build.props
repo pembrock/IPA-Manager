@@ -1,0 +1,2 @@
+<Project><PropertyGroup><TargetFramework>net10.0-windows10.0.26100.0</TargetFramework><Version>0.2.0</Version><FileVersion>0.2.0.1</FileVersion><Company>pembrock</Company><Product>IPA Manager</Product><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><LangVersion>latest</LangVersion><PlatformTarget>x64</PlatformTarget><RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources><RestorePackagesWithLockFile>true</RestorePackagesWithLockFile></PropertyGroup></Project>
+

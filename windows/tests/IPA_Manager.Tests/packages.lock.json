@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows10.0.26100": {
+      "ipa_manager.application": {
+        "type": "Project",
+        "dependencies": {
+          "IPA_Manager.Domain": "[1.0.0, )"
+        }
+      },
+      "ipa_manager.domain": {
+        "type": "Project"
+      },
+      "ipa_manager.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "IPA_Manager.Application": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}
