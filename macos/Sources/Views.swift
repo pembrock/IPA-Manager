@@ -146,7 +146,7 @@ struct VersionView: View {
             Text("externalVersionId ≠ displayVersion").foregroundStyle(.secondary)
             HStack {
                 List(model.versions, id: \.self, selection: $version) { Text($0) }.frame(width: 230)
-                ScrollView { Text(model.metadata.isEmpty ? model.t("Выберите ID и запросите метаданные: displayVersion и minimumOSVersion.", "Choose an ID, then load its displayVersion and minimumOSVersion.") : model.metadata).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
+                ScrollView { Text(model.metadata.isEmpty ? model.t("Выберите ID и запросите метаданные: displayVersion, releaseDate и minimumOSVersion.", "Choose an ID, then load its displayVersion, releaseDate and minimumOSVersion.") : model.metadata).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
             }
             HStack {
                 Button(model.t("Метаданные", "Metadata")) { if let version { model.versionMetadata(app, version: version) } }.disabled(version == nil || model.busy)
@@ -311,7 +311,7 @@ struct AccountView: View {
                 Text(model.t("Разрешает повторный вход, когда он требуется для загрузки или получения версий. Сам по себе не восстанавливает сессию при запуске приложения.", "Allows signing in again when downloading or loading versions requires it. It does not restore a session on app launch by itself.")).font(.caption).foregroundStyle(.secondary)
               HStack {
                 Button(model.t("Статус", "Status")) { model.authInfo() }.disabled(model.busy)
-                Button("kbsync — refresh") { model.perform("kbsync") { _ = try await model.command(["kbsync", "--refresh"]); model.snapshotSession() } }.disabled(model.busy)
+                Button("kbsync — refresh") { model.perform("kbsync") { _ = try await model.command(["kbsync"]); try model.snapshotSession() } }.disabled(model.busy)
             }
             Button(model.t("Импорт legacy сессии…", "Import legacy session…")) { legacySession = true }.disabled(model.busy)
             HStack {
@@ -333,7 +333,7 @@ struct AccountView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(model.t("Импорт сессии в Keychain", "Import session to Keychain")).font(.headline)
                 TextField("Apple Account", text: $sessionName)
-                Text(model.t("Будут скопированы account/adi-state/cookies/login. Исходная папка останется без изменений. Восстановление выполняется отдельной кнопкой.", "Copies account/adi-state/cookies/login. Source folder is preserved. Restore is a separate action."))
+                Text(model.t("Будут скопированы account/adi-state/cookies/login/storefront/name. Исходная папка останется без изменений. Восстановление выполняется отдельной кнопкой.", "Copies account/adi-state/cookies/login/storefront/name. Source folder is preserved. Restore is a separate action."))
                 HStack { Button(model.t("Импортировать", "Import")) { if let folder = sessionFolder { model.importLegacySession(folder, account: sessionName); sessionFolder = nil } }.disabled(sessionName.isEmpty); Button(model.t("Отмена", "Cancel")) { sessionFolder = nil } }
             }.padding().frame(width: 500)
         }

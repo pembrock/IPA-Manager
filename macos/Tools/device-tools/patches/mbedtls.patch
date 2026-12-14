@@ -1,0 +1,40 @@
+--- a/include/mbedtls/x509_crt.h
++++ b/include/mbedtls/x509_crt.h
+@@ -25,6 +25,9 @@
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
++
++/* IPA Manager USB lockdown compatibility, scoped to the calling thread. */
++int ipa_x509_allow_empty_issuer(int enabled);
+ 
+ /**
+  * \name Structures and functions for parsing and writing X.509 certificates
+--- a/library/x509_crt.c
++++ b/library/x509_crt.c
+@@ -28,6 +28,15 @@
+ #include "mbedtls/platform_util.h"
+ 
+ #include <string.h>
++
++static _Thread_local int ipa_allow_empty_issuer;
++int ipa_x509_allow_empty_issuer(int enabled)
++{
++    int previous = ipa_allow_empty_issuer;
++    ipa_allow_empty_issuer = enabled;
++    return previous;
++}
++
+ 
+ #if defined(MBEDTLS_PEM_PARSE_C)
+ #include "mbedtls/pem.h"
+@@ -1188,7 +1197,8 @@
+         return MBEDTLS_ERROR_ADD(MBEDTLS_ERR_X509_INVALID_FORMAT, ret);
+     }
+ 
+-    if ((ret = mbedtls_x509_get_name(&p, p + len, &crt->issuer)) != 0) {
++    if ((len || !ipa_allow_empty_issuer) &&
++        (ret = mbedtls_x509_get_name(&p, p + len, &crt->issuer)) != 0) {
+         mbedtls_x509_crt_free(crt);
+         return ret;
+     }

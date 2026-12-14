@@ -34,10 +34,10 @@ import AppKit
     let fm = FileManager.default
     var isEN: Bool { state.settings.english }
     func t(_ ru: String, _ en: String) -> String { isEN ? en : ru }
-    var history: [StoreApp] { state.histories[state.current] ?? [] }
+    var history: [StoreApp] { (state.histories[state.current] ?? []).filter(\.isHistoryApp) }
     var ledger: Set<String> { state.ledger[state.current] ?? [] }
     var ipatoolHome: URL { fm.homeDirectoryForCurrentUser.appendingPathComponent(".ipatool") }
-    var sessionFiles: [String] { ["account", "adi-state", "cookies", "login"] }
+
     init() {
         #if DEBUG
         let testRoot: URL? = Bundle.main.bundleIdentifier == "ru.pembrock.IPAManager.UpdateTest" ? URL(fileURLWithPath: "/tmp/ipa-manager-update-test-data") : nil
@@ -46,16 +46,7 @@ import AppKit
         #endif
         support = testRoot?.appendingPathComponent("Support") ?? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("IPA Manager")
         cache = testRoot?.appendingPathComponent("Cache") ?? fm.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("IPA Manager")
-        #if arch(arm64)
-        let name = "ipatool-cpp-macOS-arm64"
-        #else
-        let name = "ipatool-cpp-macOS-amd64"
-        #endif
-        #if arch(arm64)
-        binary = Bundle.main.resourceURL!.appendingPathComponent("MainApp/macOS_arm64/" + name)
-        #else
-        binary = Bundle.main.resourceURL!.appendingPathComponent("MainApp/macOS_amd64/" + name)
-        #endif
+        binary = Bundle.main.resourceURL!.appendingPathComponent("MainApp/macOS_arm64/ipatool-cpp-macOS-arm64")
         for url in [support, cache] { try? fm.createDirectory(at: url, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700]) }
         state = (try? JSONDecoder().decode(SavedState.self, from: Data(contentsOf: support.appendingPathComponent("state.json")))) ?? SavedState()
         #if DEBUG
@@ -97,6 +88,13 @@ import AppKit
         let authCommands = ["purchase", "download", "list-versions", "get-version-metadata"]
         if executable == nil, let first = arguments.first, authCommands.contains(first), !state.settings.allowOriginalRelogin {
             throw IPAInspector.failure(t("Оригинальный CLI может автоматически повторить вход. Разрешите это в Apple Account или выполните повторный вход с согласием.", "Original CLI may automatically reauthenticate. Enable this in Apple Account or sign in with consent."))
+        }
+        // A separate CLI or another build may have changed the active account.
+        if (executable == nil && (authCommands.contains(arguments.first ?? "") || arguments == ["kbsync"] || arguments == ["auth", "revoke"])) || arguments.contains("-Account") {
+            guard !state.current.isEmpty else { throw IPAInspector.failure(t("Выберите аккаунт", "Select an account")) }
+            let info = try await runner.run(binary, ["auth", "info"], cwd: cache, timeout: 15)
+            guard !runner.isCancelled, !info.timedOut, info.status == 0 else { throw IPAInspector.failure("Cannot verify active session") }
+            try identify(info.output, expected: state.current)
         }
         let hideOutput = executable == nil && arguments.first == "kbsync"
         let downloading = downloadOutput || (executable == nil && arguments.first == "download")
@@ -163,7 +161,7 @@ import AppKit
             }
             var local = (self.popular + self.history + self.state.lists.flatMap { StoreApp.list($0.text) }).filter { $0.name.localizedCaseInsensitiveContains(query) || $0.id.contains(query) }
             if remote {
-                let result = try await service.run(self.binary, ["search", query, "--limit", "50", "--format", "json", "--non-interactive"], cwd: self.cache, timeout: 30)
+                let result = try await service.run(self.binary, ["search", query, "--limit", "50", "--format", "json"], cwd: self.cache, timeout: 30)
                 guard !Task.isCancelled else { return }
                 guard result.status == 0 else { throw IPAInspector.failure(self.t("Поиск не выполнен", "Search failed")) }
                 let output = result.output
@@ -192,7 +190,7 @@ import AppKit
                 }
                 var merged = Dictionary(cached.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
                 for app in apps { merged[app.id] = app }
-                self.state.histories[account] = merged.values.sorted { $0.purchaseSortKey > $1.purchaseSortKey }
+                self.state.histories[account] = merged.values.filter(\.isHistoryApp).sorted { $0.purchaseSortKey > $1.purchaseSortKey }
                 if envelope["Fresh"] as? Bool == true {
                     self.state.refreshed[account] = Date(); self.historySource = self.t("Обновлено", "Refreshed")
                 } else {
@@ -229,7 +227,8 @@ import AppKit
                     guard !self.runner.isCancelled else { throw CancellationError() }
                     self.state.library.append(ipa)
                     if acquire && version == nil { self.state.ledger[self.state.current, default: []].insert(app.id) }
-                    self.save(); self.snapshotSession()
+                    self.save()
+                    do { try self.snapshotSession() } catch { self.error = error.localizedDescription }
                 } catch {
                     if self.fm.fileExists(atPath: target.path) { try? self.fm.moveItem(at: target, to: target.appendingPathExtension("partial")) }
                     if self.runner.isCancelled { throw CancellationError() }
@@ -248,7 +247,7 @@ import AppKit
                 do { _ = try await self.command(["purchase", "-i", app.id]); self.state.ledger[self.state.current, default: []].insert(app.id); self.save() }
                 catch { if self.runner.isCancelled { throw CancellationError() }; failures.append("\(app.name): \(error.localizedDescription)") }
             }
-            self.snapshotSession()
+            try self.snapshotSession()
             if !failures.isEmpty { throw IPAInspector.failure(failures.joined(separator: "\n")) }
         }
     }
@@ -266,16 +265,40 @@ import AppKit
         }
     }
     func versionMetadata(_ app: StoreApp, version: String) {
-        perform(t("Метаданные версии", "Loading version metadata")) { self.metadata = try await self.command(["get-version-metadata", "-i", app.id, "--external-version-id", version]) }
+        perform(t("Метаданные версии", "Loading version metadata")) {
+            let output = try await self.command(["get-version-metadata", "-i", app.id, "--external-version-id", version])
+            let fields = ["displayVersion", "releaseDate", "minimumOSVersion"].compactMap { key in
+                AccountSession.field(key, in: output).map { key + ": " + $0 }
+            }
+            self.metadata = (fields + [output]).joined(separator: "\n")
+        }
     }
     func authInfo() {
-        perform(t("Проверка сессии", "Checking session")) { let output = try await self.command(["auth", "info"]); self.status = output; self.identify(output); self.snapshotSession() }
-    }
-    func identify(_ output: String) {
-        if let re = try? NSRegularExpression(pattern: "email[=\": ]+([^\\s,\"}]+)"), let match = re.firstMatch(in: output, range: NSRange(output.startIndex..., in: output)), let range = Range(match.range(at: 1), in: output) {
-            let account = String(output[range]); state.current = account
-            if !state.accounts.contains(account) { state.accounts.append(account) }
+        perform(t("Проверка сессии", "Checking session")) {
+            let output = try await self.command(["auth", "info"])
+            try self.identify(output, expected: self.state.current)
+            try self.snapshotSession()
+            self.status = output
         }
+    }
+    private func identify(_ output: String, expected: String) throws {
+        guard let account = AccountSession.field("email", in: output),
+              expected.isEmpty || expected.caseInsensitiveCompare(account) == .orderedSame else {
+            throw IPAInspector.failure(t("Сессия не соответствует аккаунту", "Session account mismatch"))
+        }
+        if let region = AccountSession.field("storefront", in: output) {
+            try Data(region.utf8).write(to: ipatoolHome.appendingPathComponent("storefront"), options: .atomic)
+        }
+        state.current = expected.isEmpty ? account : expected
+        if !state.accounts.contains(state.current) { state.accounts.append(state.current) }
+    }
+    private func backupActive() async throws -> AccountSession.Files {
+        let files = try AccountSession.read(ipatoolHome)
+        guard files["account"] != nil else { return files }
+        let info = try await command(["auth", "info"], timeout: 15)
+        try identify(info, expected: state.current)
+        try snapshotSession()
+        return try AccountSession.read(ipatoolHome)
     }
     func login(email: String, password: String) {
         guard !busy else { return }
@@ -283,18 +306,16 @@ import AppKit
         loginMessage = t("Выполняется вход…", "Signing in…")
         authSheet = true
         perform(t("Вход в Apple Account", "Signing in")) {
-            self.snapshotSession()
-            let previous = self.state.current
-            let backup = self.sessionFiles.reduce(into: [String: Data]()) { files, name in
-                if let data = try? Data(contentsOf: self.ipatoolHome.appendingPathComponent(name)) { files[name] = data }
+            let backup: AccountSession.Files
+            do { backup = try await self.backupActive() }
+            catch {
+                self.loginFailed = true
+                self.loginMessage = error.localizedDescription
+                throw error
             }
+            let previous = self.state
             do {
-                // Same isolation as original Add-AppleAccount: preserve previous files,
-                // then start the new login with no active account/cookie files.
-                for name in self.sessionFiles {
-                    let url = self.ipatoolHome.appendingPathComponent(name)
-                    if self.fm.fileExists(atPath: url.path) { try self.fm.removeItem(at: url) }
-                }
+                try AccountSession.replace([:], at: self.ipatoolHome)
                 let prompts = LoginPrompts()
                 let process = self.runner
                 self.loginMessage = self.t("Ожидание запроса Apple ID от ipatool…", "Waiting for ipatool Apple ID prompt…")
@@ -338,57 +359,57 @@ import AppKit
                 self.loginMessage = self.t("Проверка сохранённой сессии…", "Checking saved session…")
                 let info = try await process.run(self.binary, ["auth", "info"], cwd: self.cache, timeout: 15)
                 guard info.status == 0 && !info.timedOut else { throw IPAInspector.failure(self.t("Не удалось проверить сохранённую сессию", "Could not verify saved session")) }
-                self.identify(info.output); self.loginEvent("account.info.completed")
+                try self.identify(info.output, expected: ""); self.loginEvent("account.info.completed")
                 try Data().write(to: self.ipatoolHome.appendingPathComponent("login"), options: .atomic)
-                self.snapshotSession()
+                try self.snapshotSession()
             } catch {
-                for name in self.sessionFiles {
-                    let url = self.ipatoolHome.appendingPathComponent(name)
-                    if let data = backup[name] { try? data.write(to: url, options: .atomic) }
-                    else if self.fm.fileExists(atPath: url.path) { try? self.fm.removeItem(at: url) }
-                }
-                self.state.current = previous
+                self.state = previous
+                try AccountSession.replace(backup, at: self.ipatoolHome)
                 self.loginNeedsCode = false; self.loginFailed = true
                 self.loginMessage = self.runner.isCancelled ? self.t("Вход отменён", "Sign-in cancelled") : error.localizedDescription
                 throw error
             }
             self.loginNeedsCode = false
-            self.loginMessage = self.t("Вход выполнен. Подготовка сессии…", "Signed in. Preparing session…")
-            do { self.loginEvent("kbsync.started")
-                _ = try await self.command(["kbsync", "--refresh"], timeout: 120); self.snapshotSession(); self.loginEvent("kbsync.completed")
-                self.loginMessage = self.t("Вход выполнен: ", "Signed in: ") + self.state.current
-            } catch { self.loginMessage = self.t("Вход выполнен, но подготовка kbsync не завершена. Повторите её в Apple Account.", "Signed in, but kbsync preparation did not finish. Retry it in Apple Account."); throw error }
+            self.results = []
+            self.loginMessage = self.t("Вход выполнен: ", "Signed in: ") + self.state.current
         }
     }
-    func snapshotSession() {
+    func snapshotSession() throws {
         guard !state.current.isEmpty else { return }
-        var files: [String: Data] = [:]
-        for name in sessionFiles { if let bytes = try? Data(contentsOf: ipatoolHome.appendingPathComponent(name)) { files[name] = bytes } }
-        if !files.isEmpty { do {
-            try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: ipatoolHome.path)
-            for name in files.keys { try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: ipatoolHome.appendingPathComponent(name).path) }
-            try Vault.set(state.current, data: JSONEncoder().encode(files)) } catch { self.error = error.localizedDescription } }
+        let files = try AccountSession.read(ipatoolHome)
+        guard files["account"] != nil else { return }
+        try fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: ipatoolHome.path)
+        for name in files.keys {
+            try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: ipatoolHome.appendingPathComponent(name).path)
+        }
+        try Vault.set(state.current, data: JSONEncoder().encode(files))
     }
     func restore(_ account: String) {
-        guard !busy else { return }
-        snapshotSession()
-        do {
-            guard let bytes = Vault.get(account) else { throw IPAInspector.failure("No Keychain session. Sign in again.") }
-            let files = try JSONDecoder().decode([String: Data].self, from: bytes)
-            try fm.createDirectory(at: ipatoolHome, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
-            for name in sessionFiles {
-                let url = ipatoolHome.appendingPathComponent(name)
-                if let data = files[name] { try data.write(to: url, options: .atomic); try fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path) }
-                else if fm.fileExists(atPath: url.path) { try fm.removeItem(at: url) }
+        guard !busy, !account.isEmpty else { return }
+        perform(t("Смена аккаунта", "Switching account")) {
+            let backup = try await self.backupActive()
+            let previous = self.state
+            guard let bytes = Vault.get(account) else { throw IPAInspector.failure("Keychain session unavailable") }
+            let files = try JSONDecoder().decode(AccountSession.Files.self, from: bytes)
+            guard files["account"] != nil else { throw IPAInspector.failure("Incomplete session") }
+            do {
+                try AccountSession.replace(files, at: self.ipatoolHome)
+                let info = try await self.command(["auth", "info"], timeout: 15)
+                try self.identify(info, expected: account)
+                try self.snapshotSession()
+                self.historySource = "Offline cache"
+                self.results = []
+            } catch {
+                self.state = previous
+                try AccountSession.replace(backup, at: self.ipatoolHome)
+                throw error
             }
-            state.current = account; historySource = "Offline cache"; save(); authInfo()
-        } catch { self.error = error.localizedDescription }
+        }
     }
     func importLegacySession(_ folder: URL, account: String) {
         do {
             guard !account.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw IPAInspector.failure("Account name is required") }
-            var files: [String: Data] = [:]
-            for name in sessionFiles { if let data = try? Data(contentsOf: folder.appendingPathComponent(name)) { files[name] = data } }
+            let files = try AccountSession.read(folder)
             guard files["account"] != nil else { throw IPAInspector.failure("Selected folder has no original account file") }
             try Vault.set(account, data: JSONEncoder().encode(files))
             if !state.accounts.contains(account) { state.accounts.append(account) }; save()
@@ -480,7 +501,7 @@ import AppKit
                 let text = try String(contentsOf: url, encoding: .utf8)
                 if url.lastPathComponent.hasPrefix("AppsListAccount_") {
                     let account = String(url.deletingPathExtension().lastPathComponent.dropFirst("AppsListAccount_".count))
-                    self.state.histories[account] = StoreApp.list(text)
+                    self.state.histories[account] = StoreApp.legacyHistory(text)
                 } else if url.lastPathComponent.contains("Custom") { self.state.lists.append(AppList(name: url.deletingPathExtension().lastPathComponent, text: text)) }
             }
             if let data = try? Data(contentsOf: base.appendingPathComponent("PurchasedAppsList.json")), let json = try? JSONSerialization.jsonObject(with: data) as? [String: [[String: Any]]] {
@@ -500,7 +521,7 @@ import AppKit
     func updateLists() {
         perform(t("Обновление списков", "Updating lists")) {
             for name in ["AppsList.txt", "Warning.txt"] {
-                let url = URL(string: "https://raw.githubusercontent.com/kda2495/IPA_Downloader/83246aeb8a790548eef7ece1bb8d2bc808a3c1bf/Files/\(name)")!
+                let url = URL(string: "https://raw.githubusercontent.com/kda2495/IPA_Downloader/3c31038ebb54ed761f00a934df1ea70fe852d0ba/Files/\(name)")!
                 let (data, response) = try await URLSession.shared.data(from: url)
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw IPAInspector.failure("HTTP error; local list retained") }
                 try data.write(to: self.support.appendingPathComponent(name), options: .atomic)
@@ -512,7 +533,7 @@ import AppKit
         perform(t("Проверка обновлений", "Checking updates")) {
             let (data, response) = try await URLSession.shared.data(from: URL(string: "https://api.github.com/repos/kda2495/IPA_Downloader/releases/latest")!)
             guard (response as? HTTPURLResponse)?.statusCode == 200, let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw IPAInspector.failure("Update check failed") }
-            self.log = "Upstream: \(json["tag_name"] ?? "?")\nPinned: 4.4.3\n\(json["html_url"] ?? "")\n" + self.t("Автоматическая замена binaries отключена.", "Binaries are not replaced automatically.")
+            self.log = "Upstream: \(json["tag_name"] ?? "?")\nPinned: 4.6.5\n\(json["html_url"] ?? "")\n" + self.t("Автоматическая замена binaries отключена.", "Binaries are not replaced automatically.")
         }
     }
 }

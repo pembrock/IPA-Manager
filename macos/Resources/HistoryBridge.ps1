@@ -6,7 +6,6 @@ $module = Get-Module DownloaderCore
     param($Account, $Support, $Binary, $Full)
     $script:CurrentAppleAccount = $Account
     $script:FilesFolderPath = $Support
-    $script:AccountAppKinds = @('iOS App','Mac App')
     $script:LastFetchSucceeded = $false
     # GUI adaptation: preserve all ordinary Unicode, including RTL names.
     function ConvertTo-Account-AppName { param([string]$Name) return ($Name -replace '[\r\n]+',' ').Trim() }
@@ -20,7 +19,7 @@ $module = Get-Module DownloaderCore
     }
     if ($Full) {
         $cachePath = Get-Account-List-Path
-        $cached = @(Read-AppsListFile -FilePath $cachePath)
+        $cached = @(Read-AppsListFile -FilePath $cachePath | Where-Object { $_.Kind -notin $script:AccountExcludedKinds })
         $result = Get-Purchased-Apps -ListArgs @('--all')
         if ($result.Success) {
             $apps = @(Sort-Apps-By-Date -Apps @(Remove-Duplicate-IDs -Items (@($result.Apps) + $cached)))

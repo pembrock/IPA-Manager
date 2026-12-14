@@ -5,7 +5,6 @@ Import-Module (Join-Path $root 'Resources/DownloaderCore.psm1') -Force -DisableN
     $script:FilesFolderPath = Join-Path '/tmp/ipa-manager-tests' ([guid]::NewGuid().ToString())
     New-Item $script:FilesFolderPath -ItemType Directory -Force | Out-Null
     $script:CurrentAppleAccount = 'fixture@example.invalid'
-    $script:AccountAppKinds = @('iOS App', 'Mac App')
     function ConvertTo-Account-AppName { param([string]$Name) return ($Name -replace '[\r\n]+',' ').Trim() }
     function Separator { }
     function Get-Lang { param($Key) return $Key }
@@ -15,7 +14,7 @@ Import-Module (Join-Path $root 'Resources/DownloaderCore.psm1') -Force -DisableN
     function Invoke-ipatool {
         $script:Calls += ,@($args)
         if ($script:Fail) { return 'HTTP 500' }
-        return 'apps=[{"id":1234567,"name":"Тест 🎵 العربية","kind":"iOS App","purchaseDate":"Jan 2, 2024"}]'
+        return 'apps=[{"id":10,"kind":"Movie (HD)"},{"id":11,"kind":"Movie"},{"id":12,"kind":"Video"},{"id":1234567,"name":"Тест 🎵 العربية","kind":"iOS App","purchaseDate":"Jan 2, 2024"}]'
     }
     $r = Get-Account-Apps
     if (!$r.Success -or $r.Apps.Count -ne 1 -or $r.Apps[0].Name -cne 'Тест 🎵 العربية') { throw 'Unicode/full history failed' }
@@ -23,6 +22,7 @@ Import-Module (Join-Path $root 'Resources/DownloaderCore.psm1') -Force -DisableN
     $script:Calls = @()
     $r = Get-Account-Apps
     if ($script:Calls[0] -notcontains '--since-year') { throw 'Incremental history not used' }
+    Add-Content -LiteralPath (Get-Account-List-Path) -Value 'Film: 998877 Movie (HD) 09.09.2025'
     $script:Fail = $true
     $r = Get-Account-Apps
     if (!$r.Success -or $r.Apps.Count -ne 1) { throw 'Stale cache was lost on HTTP error' }

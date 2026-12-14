@@ -19,3 +19,7 @@ xcuserdata/
 *.p12
 *.pem
 *.key
+
+# Generated from Tools/device-tools and the verified source archives.
+/Resources/ThirdPartyNotices/DEVICE-01-*
+/Resources/ThirdPartyNotices/DEVICE-02-runtime.json

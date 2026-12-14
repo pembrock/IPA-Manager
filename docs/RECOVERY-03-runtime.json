@@ -1,0 +1,17 @@
+{
+  "recipe_sha256": "035a89a934147083b9ba8bc545f96b605e4db097084f468cd11784ba78a9a798",
+  "files": {
+    "MainApp/macOS_arm64/idevice_id": "867a7e6144de439f7157970efd927a1fa5cde6465a27aead6ffea2995e52de4a",
+    "MainApp/macOS_arm64/ideviceinfo": "30ecde1ef351943a0d0abd94858264ff3edd25b0a9796d2e7c368eccfc9f968d",
+    "MainApp/macOS_arm64/ideviceinstaller": "19fc2536f9523fd7d93f31960dcf518e0f510681b8466e3e30b8ffdd525b0b29",
+    "MainApp/macOS_arm64/ipatool-cpp-macOS-arm64": "4fc8b9db2a2a74c2dfc082e16b55a115fd65458a1baa285ddc3b537a5dd73984",
+    "MainApp/macOS_arm64/libimobiledevice-1.0.6.dylib": "d1ef2ef5f64353f7d1945038fe09b66e9f50e416f95633a7e4bc44f8a07fd029",
+    "MainApp/macOS_arm64/libimobiledevice-glue-1.0.0.dylib": "4603fdb44d20f394d6680d5b550ed1ff314d02f52538b0fe41ab81ae8df28ecd",
+    "MainApp/macOS_arm64/libmbedcrypto.16.dylib": "3f9145b0e09c2657a35080332696958d8397672e02507710d47a736bff013669",
+    "MainApp/macOS_arm64/libmbedtls.21.dylib": "32a38b6598e5326ddb5050e2e179e3cc8134e091d818a3083738ed5426fa7f0c",
+    "MainApp/macOS_arm64/libmbedx509.7.dylib": "7eb91fd56b20692469078a003022ba3dc0421972cffbda308e81f3a7a9672608",
+    "MainApp/macOS_arm64/libplist-2.0.12.dylib": "62c0f72684544c5cefaf332c9bf18d9c16ee581a127e4986cb0194b4805afccc",
+    "MainApp/macOS_arm64/libusbmuxd-2.0.7.dylib": "a45c999d3a444831610b1d4fc8300330e9cc9f7f3678103efd23be380a4d1ccb",
+    "MainApp/macOS_arm64/libzip.5.dylib": "362c7e6516bb5e26d76b4e2ef6acea3f4c7ee114f29fa2194a5d4e2d88b77303"
+  }
+}

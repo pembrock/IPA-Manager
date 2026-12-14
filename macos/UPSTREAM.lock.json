@@ -1,33 +1,22 @@
 {
   "downloader": {
     "repository": "https://github.com/kda2495/IPA_Downloader",
-    "release": "4.4.3",
-    "commit": "83246aeb8a790548eef7ece1bb8d2bc808a3c1bf",
+    "release": "4.6.5",
+    "commit": "3c31038ebb54ed761f00a934df1ea70fe852d0ba",
     "binaries": {
-      "MainApp/macOS_amd64/idevice_id": "c76abdf9562cc0bd89a37a0e4262de410e62838cb041857b1df47c2ab11446c6",
-      "MainApp/macOS_amd64/ideviceinfo": "ec016d395861814a5dabf2827c678b8d1d8fe04d7ff64102a62d5af11bb76c65",
-      "MainApp/macOS_amd64/ideviceinstaller": "593809802d46ebf29e4202d605a532c3957586ca4198185edef9df55fb9683e8",
-      "MainApp/macOS_amd64/ipatool-cpp-macOS-amd64": "acf05a946e27c0d8510b17d87e29ad28e079b087bb6208d455814912bd9dca4c",
-      "MainApp/macOS_amd64/libimobiledevice-1.0.6.dylib": "2a47efefa97c86acb522e8559fdc16376a5059689d9852f4716fc731bc7911cc",
-      "MainApp/macOS_amd64/libplist-2.0.12.dylib": "2ca8c1b027b11943aa7866dde61082695c6e658fe564358878f5fb631f33c051",
-      "MainApp/macOS_arm64/idevice_id": "1bdef9272bfb27aace42afa472d76147417b6e6c04d41e8724215a252b0053f2",
-      "MainApp/macOS_arm64/ideviceinfo": "1309343111c14a1752e47c5cd3985c5b753a739223e2db67b5f92419977420fb",
-      "MainApp/macOS_arm64/ideviceinstaller": "490a6a676e278fb15cd3c2c1454e4f5ffad70c545d9b4b14360c74b89f4cfbaf",
-      "MainApp/macOS_arm64/ipatool-cpp-macOS-arm64": "a3b9b6db81dc16a06212a6024f1450c05518b9bd0128efeb85e98e9d150c1cc5",
-      "MainApp/macOS_arm64/libimobiledevice-1.0.6.dylib": "daed46d7be6ee49175df2245390f66816e9df64282119f8bd32f396074d2b074",
-      "MainApp/macOS_arm64/libplist-2.0.12.dylib": "75a1335f455e535a7dc52fe34440bdeeaa03a0fd0b0139b8c900ed41cb18453c"
+      "MainApp/macOS_arm64/ipatool-cpp-macOS-arm64": "4fc8b9db2a2a74c2dfc082e16b55a115fd65458a1baa285ddc3b537a5dd73984"
     },
-    "archive_url": "https://github.com/kda2495/IPA_Downloader/releases/download/4.4.3/IPA_Downloader_4.4.3.zip",
-    "archive_sha256": "ea15dde2833e86ddf682b3d99476bb119f25617b7969a8873448a46a3ee23e93",
-    "script_sha256": "c3aa93e7e1b35eec510a668103aef3969522efbd2a484c67ce6bfe2af47d37a8",
+    "archive_url": "https://github.com/kda2495/IPA_Downloader/releases/download/4.6.5/IPA_Downloader_4.6.5.zip",
+    "archive_sha256": "4f61caad3af6392c5f3dc68483c99837d086be67ea3ff54d95a6693f300f585e",
+    "script_sha256": "99adafb2d7b04e5323bf573afdbf5b5383da7991a131ed0273f7ef740e748cda",
     "payload_sha256": {
-      "Vendor/IPA_Downloader.ps1": "c3aa93e7e1b35eec510a668103aef3969522efbd2a484c67ce6bfe2af47d37a8",
-      "Vendor/README_EN.md": "af0d352cd8acc77b5861663063b66a4a2aaa04eecf2ce892d070af215f4e9c67",
-      "Vendor/Start_IPA_Downloader_macOS.command": "a2c191e378f8db6f818ffb1f8fe50123ab8cb809b67c508ff51655d0c8e6591d",
-      "Resources/DownloaderCore.psm1": "84b438754d1e4983d23c7487574332819296a78c947b257df77b389c6868c8b0",
-      "Resources/AppsList.txt": "f3b3319af1302d177418726f6a74df60476a544a135d9ca38b229c78cba3f1ba",
+      "Vendor/IPA_Downloader.ps1": "99adafb2d7b04e5323bf573afdbf5b5383da7991a131ed0273f7ef740e748cda",
+      "Vendor/Start_IPA_Downloader_macOS.command": "a18ccf263c453bb896526bf33e5d2ba2f8bc46bd30068c1bcf6c5e891b4f3a79",
+      "Resources/DownloaderCore.psm1": "ec08533519d8635bb285ddedd04fda724ade02f4ea932fdce16d25a31cb3f515",
+      "Resources/AppsList.txt": "38afa499af33396e5499f2f38a52dce9d6573e1ab746064165a36b6ecc1a4aa2",
       "Resources/Warning.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    }
+    },
+    "cli_entry": "MainApp/macOS_arm64/ipatool-cpp-1.3.8-macOS-arm64"
   },
   "powershell": {
     "version": "7.5.4",
@@ -38,6 +27,13 @@
   "deployment": {
     "target": "macOS 27.0",
     "tested_host": "macOS 27.2 arm64",
-    "intel": "binary included; app/runtime unverified"
+    "intel": "unsupported"
+  },
+  "device_tools": {
+    "architecture": "arm64",
+    "sources": "Tools/device-tools/sources.json",
+    "sources_sha256": "035a89a934147083b9ba8bc545f96b605e4db097084f468cd11784ba78a9a798",
+    "patch_commit": "fe68ae1cc294efa85076b4a3be18020ae62155eb",
+    "runtime_manifest": "ThirdPartyNotices/DEVICE-02-runtime.json"
   }
 }

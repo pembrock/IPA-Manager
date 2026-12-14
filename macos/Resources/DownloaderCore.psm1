@@ -1,4 +1,5 @@
-# Extracted from IPA Downloader 4.4.3 83246aeb8a790548eef7ece1bb8d2bc808a3c1bf. MIT; see LICENSE.
+# Extracted from IPA Downloader 4.6.5 3c31038ebb54ed761f00a934df1ea70fe852d0ba. MIT; see LICENSE.
+$script:AccountExcludedKinds = @("TopUp", "Subscription", "In-App Purchase", "Ringtone", "Book", "Playlist", "Song", "Video", "Movie", "Movie (HD)")
 function Read-AppsListFile {
 	param ([string]$FilePath)
 	
@@ -112,10 +113,10 @@ function Get-Purchased-Apps {
 		$Apps = @($AppsMatch.Groups[1].Value | ConvertFrom-Json -ErrorAction Stop | ForEach-Object { $_ })
 	} catch { return [PSCustomObject]@{ Success = $false; Output = ""; Apps = @() } }
 	
-	# Отбор покупок с видом iOS App и Mac App:
+	# Исключение видов покупок из списка исключений:
 	$Apps = @(
 		$Apps |
-			Where-Object { ![string]::IsNullOrWhiteSpace([string]$_.id) -and ([string]$_.kind).Trim() -in $script:AccountAppKinds }
+			Where-Object { ![string]::IsNullOrWhiteSpace([string]$_.id) -and ([string]$_.kind).Trim() -notin $script:AccountExcludedKinds }
 	)
 	
 	# Порядок вывода списка приложений из истории покупок аккаунта Apple:
@@ -183,14 +184,11 @@ function Get-Account-Apps {
 	$CachedApps = @(Read-AppsListFile -FilePath $CachePath)
 	
 	# Удаление из списка приложений из истории покупок аккаунта Apple иных видов покупок:
-	$FilteredCachedApps = @($CachedApps | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.Kind) -or ([string]$_.Kind) -in $script:AccountAppKinds })
+	$FilteredCachedApps = @($CachedApps | Where-Object { ([string]$_.Kind) -notin $script:AccountExcludedKinds })
 	if ($FilteredCachedApps.Count -ne $CachedApps.Count) {
 		$CachedApps = $FilteredCachedApps
 		Save-Account-List -FilePath $CachePath -Apps $CachedApps
 	}
-	
-	# Определение устаревшего формата сохраненного списка:
-	$LegacyCache = @($CachedApps | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.Kind) }).Count -gt 0
 	
 	# Определение года и ID последней покупки в сохраненном списке приложений:
 	$LastKey = 0
@@ -205,7 +203,7 @@ function Get-Account-Apps {
 	$LastYear = [int][Math]::Floor($LastKey / 10000)
 	
 	# Повторная загрузка списка приложений, начиная с года последней покупки:
-	if (!$LegacyCache -and $LastYear -gt 0 -and $LastYear -le (Get-Date).Year) {
+	if ($LastYear -gt 0 -and $LastYear -le (Get-Date).Year) {
 		Separator
 		Write-Host ((Get-Lang "AccountAppsListUpdate") -f $LastYear)
 		
@@ -237,7 +235,7 @@ function Get-Account-Apps {
 		}
 	}
 	
-	# Загрузка полного списка приложений из истории покупок аккаунта Apple при первой загрузке, устаревшем формате списка, ошибке повторной загрузки:
+	# Загрузка полного списка приложений из истории покупок аккаунта Apple при первой загрузке и ошибке повторной загрузки:
 	Separator
 	Write-Host (Get-Lang "AccountAppsListLoad")
 	$FullResult = Get-Purchased-Apps -ListArgs @("--all")
