@@ -1,0 +1,6 @@
+WindowsPort/** -text
+vendor/windows_amd64/** -text
+*.png binary
+*.ico binary
+*.exe binary
+*.dll binary

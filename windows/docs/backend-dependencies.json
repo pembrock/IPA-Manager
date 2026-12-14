@@ -1,0 +1,229 @@
+[
+  {
+    "Name": "idevice_id.exe",
+    "Machine": "0x8664",
+    "SHA256": "28C2103F903072EFB3D90419F2254E4021EB54BD6D3D206AC02E77578558FA46",
+    "Imports": [
+      {
+        "Name": "libimobiledevice-1.0.dll",
+        "Resolution": "bundled",
+        "Kind": "normal"
+      },
+      {
+        "Name": "IPHLPAPI.DLL",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "KERNEL32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "msvcrt.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "WS2_32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      }
+    ]
+  },
+  {
+    "Name": "ideviceinfo.exe",
+    "Machine": "0x8664",
+    "SHA256": "173FFE6F876044DABB24A2689D7B0E89642F4EDEE90A59B12325D863E2A49E51",
+    "Imports": [
+      {
+        "Name": "libimobiledevice-1.0.dll",
+        "Resolution": "bundled",
+        "Kind": "normal"
+      },
+      {
+        "Name": "libplist-2.0.dll",
+        "Resolution": "bundled",
+        "Kind": "normal"
+      },
+      {
+        "Name": "IPHLPAPI.DLL",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "KERNEL32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "msvcrt.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "WS2_32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      }
+    ]
+  },
+  {
+    "Name": "ideviceinstaller.exe",
+    "Machine": "0x8664",
+    "SHA256": "8E5FF1B5CC12628F909B9FE4E17D35946761F27B1460A09EFD73B6FB776B110B",
+    "Imports": [
+      {
+        "Name": "libimobiledevice-1.0.dll",
+        "Resolution": "bundled",
+        "Kind": "normal"
+      },
+      {
+        "Name": "libplist-2.0.dll",
+        "Resolution": "bundled",
+        "Kind": "normal"
+      },
+      {
+        "Name": "ADVAPI32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "KERNEL32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "msvcrt.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "SHELL32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      }
+    ]
+  },
+  {
+    "Name": "ipatool-cpp-windows-amd64.exe",
+    "Machine": "0x8664",
+    "SHA256": "E54BAFF25E21734B977433116FB05EA04AE497528B4E70564094F6928A5B4BA5",
+    "Imports": [
+      {
+        "Name": "IPHLPAPI.DLL",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "WS2_32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "CRYPT32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "SHELL32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "WINHTTP.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "bcrypt.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "ADVAPI32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "Secur32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "KERNEL32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      }
+    ]
+  },
+  {
+    "Name": "libimobiledevice-1.0.dll",
+    "Machine": "0x8664",
+    "SHA256": "CA78CE68F50F77E08ECE6BE1310097470B63B797D4694486933AB69DF7DB9D54",
+    "Imports": [
+      {
+        "Name": "libplist-2.0.dll",
+        "Resolution": "bundled",
+        "Kind": "normal"
+      },
+      {
+        "Name": "ADVAPI32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "bcrypt.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "IPHLPAPI.DLL",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "KERNEL32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "msvcrt.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "ole32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "SHELL32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "WS2_32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      }
+    ]
+  },
+  {
+    "Name": "libplist-2.0.dll",
+    "Machine": "0x8664",
+    "SHA256": "12AFD1C8BEDE7B7018EB572F08F8D6BBA8E637DF60C01202A83DF283F36FF428",
+    "Imports": [
+      {
+        "Name": "KERNEL32.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      },
+      {
+        "Name": "msvcrt.dll",
+        "Resolution": "Windows/system",
+        "Kind": "normal"
+      }
+    ]
+  }
+]

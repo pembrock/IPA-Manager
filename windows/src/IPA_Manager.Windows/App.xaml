@@ -1,0 +1,10 @@
+<Application x:Class="IPA_Manager.Windows.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Application.Resources><ResourceDictionary>
+  <ResourceDictionary.MergedDictionaries><XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls"/></ResourceDictionary.MergedDictionaries>
+  <ResourceDictionary.ThemeDictionaries>
+   <ResourceDictionary x:Key="Light"><Color x:Key="SystemAccentColor">#5954D4</Color><SolidColorBrush x:Key="AccentBrush" Color="#5954D4"/><SolidColorBrush x:Key="AccentSoftBrush" Color="#175954D4"/></ResourceDictionary>
+   <ResourceDictionary x:Key="Dark"><Color x:Key="SystemAccentColor">#9196FF</Color><SolidColorBrush x:Key="AccentBrush" Color="#9196FF"/><SolidColorBrush x:Key="AccentSoftBrush" Color="#179196FF"/></ResourceDictionary>
+   <ResourceDictionary x:Key="HighContrast"><SolidColorBrush x:Key="AccentBrush" Color="{ThemeResource SystemColorHighlightColor}"/><SolidColorBrush x:Key="AccentSoftBrush" Color="{ThemeResource SystemColorWindowColor}"/></ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+ </ResourceDictionary></Application.Resources>
+</Application>

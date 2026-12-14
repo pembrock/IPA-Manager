@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../IPA_Manager.Application/IPA_Manager.Application.csproj" /></ItemGroup></Project>
