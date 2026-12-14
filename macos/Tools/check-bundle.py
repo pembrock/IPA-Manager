@@ -4,6 +4,14 @@ import os, platform, plistlib, re, struct, subprocess, sys, tempfile
 from pathlib import Path
 app = Path(sys.argv[1]).resolve()
 resources = app / 'Contents/Resources'
+sparkle = app / 'Contents/Frameworks/Sparkle.framework'
+for helper in ['Updater.app/Contents/MacOS/Updater', 'Autoupdate',
+               'XPCServices/Installer.xpc/Contents/MacOS/Installer',
+               'XPCServices/Downloader.xpc/Contents/MacOS/Downloader']:
+    assert os.access(sparkle / helper, os.X_OK), helper
+print('PASS: Sparkle updater and both XPC services')
+subprocess.run([sys.executable, str(Path(__file__).with_name('device-tools') / 'verify-runtime.py'),
+                str(resources)], check=True)
 # Every distributed build must resolve its Finder/Dock icon from the bundle.
 info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
 assert info.get('CFBundleIconFile') == 'AppIcon.icns', 'Missing app icon metadata'
@@ -23,12 +31,12 @@ print('PASS: app icon metadata, ICNS resolutions, bundled resource identity')
 def run(*args, **kwargs):
     return subprocess.check_output(args, text=True, stderr=subprocess.STDOUT, **kwargs)
 def macho(path):
-    with path.open('rb') as f: return f.read(4) in (b'\xcf\xfa\xed\xfe', b'\xfe\xed\xfa\xcf', b'\xca\xfe\xba\xbe', b'\xbe\xba\xfe\xca')
+    with path.open('rb') as f:
+        return f.read(4).hex() in {'feedface','cefaedfe','feedfacf','cffaedfe','cafebabe','bebafeca','cafebabf','bfbafeca'}
 files = [p for p in app.rglob('*') if p.is_file() and macho(p)]
 for p in files:
     architectures = run('/usr/bin/lipo', '-archs', str(p)).split()
-    expected = 'x86_64' if '/macOS_amd64/' in str(p) else 'arm64'
-    assert expected in architectures, (p, architectures, expected)
+    assert architectures == ['arm64'], (p, architectures)
     print('Mach-O:', p.relative_to(app), architectures)
     libs = run('/usr/bin/otool', '-L', str(p))
     commands = run('/usr/bin/otool', '-l', str(p))
@@ -51,7 +59,8 @@ for p in files:
         else: candidates = [expand(dep)] if dep.startswith(('@loader_path/', '@executable_path/')) else []
         assert any(c.is_file() and c.resolve().is_relative_to(app) for c in candidates), (p, 'unresolved', dep)
     print('Mach-O:', p.relative_to(app), run('/usr/bin/lipo', '-archs', str(p)).strip(), 'rpaths=', rpaths)
-architecture = 'macOS_arm64' if platform.machine() == 'arm64' else 'macOS_amd64'
+assert platform.machine() == 'arm64'
+architecture = 'macOS_arm64'
 env = {'PATH': '/usr/bin:/bin:/usr/sbin:/sbin', 'HOME': str(Path.home()), 'LANG': 'en_US.UTF-8', 'DYLD_PRINT_LIBRARIES': '1'}
 with tempfile.TemporaryDirectory(prefix='ipa-runtime-') as temp:
     env['HOME'] = temp

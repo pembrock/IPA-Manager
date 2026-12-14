@@ -2,7 +2,7 @@
 import hashlib,json,subprocess
 from pathlib import Path
 lock=json.loads(Path('UPSTREAM.lock.json').read_text())['downloader']
-assert lock['release']=='4.4.3'
+assert lock['release']=='4.6.5'
 assert hashlib.sha256(Path('Vendor/IPA_Downloader.ps1').read_bytes()).hexdigest()==lock['script_sha256']
 for name, expected in lock['payload_sha256'].items():
     assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==expected,name
@@ -20,4 +20,4 @@ for name in ['ipatool-cpp-macOS-arm64','idevice_id','ideviceinfo','ideviceinstal
 strings=subprocess.check_output(['/usr/bin/strings',str(base/'ipatool-cpp-macOS-arm64')]).decode(errors='replace')
 for prompt in ['Enter email:','Enter password:','Enter 2FA code:']:
     assert prompt in strings,prompt
-print('PASS: 4.4.3 script hash, offline arm64 help, installer argv, original auth prompt literals')
+print('PASS: 4.6.5 script hash, offline arm64 help, installer argv, original auth prompt literals')

@@ -1,0 +1,13 @@
+Xcode 27.2
+Build version 27B52
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+Target: arm64-apple-darwin27.2.0
+Thread model: posix
+InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+27.2
+GNU Make 3.81
+autoconf (GNU Autoconf) 2.73
+automake (GNU automake) 1.20
+glibtoolize (GNU libtool) 2.5.4
+3.0.11
+cmake version 4.5.0

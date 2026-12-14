@@ -1,0 +1,223 @@
+--- a/src/idevice.h
++++ b/src/idevice.h
+@@ -84,6 +84,7 @@
+ struct idevice_connection_private {
+ 	idevice_t device;
+ 	enum idevice_connection_type type;
++	uint16_t port;
+ 	void *data;
+ 	ssl_data_t ssl_data;
+ 	unsigned int ssl_recv_timeout;
+--- a/src/idevice.c
++++ b/src/idevice.c
+@@ -53,6 +53,7 @@
+ #include <mbedtls/entropy.h>
+ #include <mbedtls/ctr_drbg.h>
+ #include <mbedtls/debug.h>
++#include <mbedtls/platform_util.h>
+ #else
+ #error No supported TLS/SSL library enabled
+ #endif
+@@ -538,6 +539,7 @@
+ 		}
+ 		idevice_connection_t new_connection = (idevice_connection_t)malloc(sizeof(struct idevice_connection_private));
+ 		new_connection->type = CONNECTION_USBMUXD;
++		new_connection->port = port;
+ 		new_connection->data = (void*)(uintptr_t)sfd;
+ 		new_connection->ssl_data = NULL;
+ 		new_connection->device = device;
+@@ -583,6 +585,7 @@
+ 
+ 		idevice_connection_t new_connection = (idevice_connection_t)malloc(sizeof(struct idevice_connection_private));
+ 		new_connection->type = CONNECTION_NETWORK;
++		new_connection->port = port;
+ 		new_connection->data = (void*)(uintptr_t)sfd;
+ 		new_connection->ssl_data = NULL;
+ 		new_connection->device = device;
+@@ -1194,11 +1197,29 @@
+ 	return 0;
+ }
+ 
+-static int _mbedtls_f_rng(void* p_rng, unsigned char* buf, size_t len)
+-{
+-	memset(buf, 4, len);
++struct lockdown_peer_pin {
++	mbedtls_x509_crt paired;
++	int matched;
++};
++
++static int verify_lockdown_peer(void *ctx, mbedtls_x509_crt *cert, int depth, uint32_t *flags)
++{
++	struct lockdown_peer_pin *pin = ctx;
++	if (depth != 0)
++		return 0;
++	const mbedtls_x509_buf *expected = &pin->paired.pk_raw;
++	const mbedtls_x509_buf *actual = &cert->pk_raw;
++	if (!expected->p || !actual->p || !expected->len || expected->len != actual->len ||
++	    memcmp(expected->p, actual->p, expected->len) != 0) {
++		*flags |= MBEDTLS_X509_BADCERT_OTHER;
++		return MBEDTLS_ERR_X509_CERT_VERIFY_FAILED;
++	}
++	pin->matched = 1;
++	/* The existing pairing key is the identity, not a DNS name or public CA. */
++	*flags = 0;
+ 	return 0;
+ }
++
+ #endif
+ 
+ idevice_error_t idevice_connection_enable_ssl(idevice_connection_t connection)
+@@ -1425,81 +1446,95 @@
+ 		debug_info("SSL mode enabled");
+ 	}
+ #elif defined(HAVE_MBEDTLS)
+-	key_data_t root_cert = { NULL, 0 };
+-	key_data_t root_privkey = { NULL, 0 };
++	key_data_t root_cert = { NULL, 0 }, root_privkey = { NULL, 0 }, device_cert = { NULL, 0 };
++	const int usb_lockdown = connection->type == CONNECTION_USBMUXD && connection->port == 62078;
++	struct lockdown_peer_pin pin = { 0 };
++	int previous_issuer_mode = -1;
++	int rc;
++	ssl_data_t ssl_data_loc = calloc(1, sizeof(struct ssl_data_private));
+ 
+ 	pair_record_import_crt_with_name(pair_record, USERPREF_ROOT_CERTIFICATE_KEY, &root_cert);
+ 	pair_record_import_key_with_name(pair_record, USERPREF_ROOT_PRIVATE_KEY_KEY, &root_privkey);
+-
++	if (usb_lockdown)
++		pair_record_import_crt_with_name(pair_record, USERPREF_DEVICE_CERTIFICATE_KEY, &device_cert);
+ 	plist_free(pair_record);
+-
+-	ssl_data_t ssl_data_loc = (ssl_data_t)malloc(sizeof(struct ssl_data_private));
++	if (!ssl_data_loc)
++		goto mbed_done;
+ 
+ 	mbedtls_ssl_init(&ssl_data_loc->ctx);
+ 	mbedtls_ssl_config_init(&ssl_data_loc->config);
+ 	mbedtls_entropy_init(&ssl_data_loc->entropy);
+ 	mbedtls_ctr_drbg_init(&ssl_data_loc->ctr_drbg);
+-
+-	int r = mbedtls_ctr_drbg_seed(&ssl_data_loc->ctr_drbg, mbedtls_entropy_func, &ssl_data_loc->entropy, NULL, 0);
+-	if (r != 0) {
+-		debug_info("ERROR: [mbedtls] mbedtls_ctr_drbg_seed failed: %d", r);
+-		return ret;
+-	}
+-
+-	if (mbedtls_ssl_config_defaults(&ssl_data_loc->config, MBEDTLS_SSL_IS_CLIENT, MBEDTLS_SSL_TRANSPORT_STREAM, MBEDTLS_SSL_PRESET_DEFAULT) != 0) {
+-		debug_info("ERROR: [mbedtls] Failed to set config defaults");
+-		return ret;
+-	}
+-
++	mbedtls_x509_crt_init(&ssl_data_loc->certificate);
++	mbedtls_x509_crt_init(&pin.paired);
++	mbedtls_pk_init(&ssl_data_loc->root_privkey);
++	if (!root_cert.data || !root_privkey.data ||
++	    (usb_lockdown && !device_cert.data))
++		goto mbed_cleanup;
++
++	rc = mbedtls_ctr_drbg_seed(&ssl_data_loc->ctr_drbg, mbedtls_entropy_func, &ssl_data_loc->entropy, NULL, 0);
++	if (rc != 0)
++		goto mbed_cleanup;
++	rc = mbedtls_ssl_config_defaults(&ssl_data_loc->config, MBEDTLS_SSL_IS_CLIENT,
++	                                 MBEDTLS_SSL_TRANSPORT_STREAM, MBEDTLS_SSL_PRESET_DEFAULT);
++	if (rc != 0)
++		goto mbed_cleanup;
+ 	mbedtls_ssl_conf_rng(&ssl_data_loc->config, mbedtls_ctr_drbg_random, &ssl_data_loc->ctr_drbg);
+-
+ 	mbedtls_ssl_conf_dbg(&ssl_data_loc->config, _mbedtls_log_cb, NULL);
+-
+-	mbedtls_ssl_conf_verify(&ssl_data_loc->config, cert_verify_cb, NULL);
+-
+-	mbedtls_ssl_setup(&ssl_data_loc->ctx, &ssl_data_loc->config);
+-
+-	mbedtls_ssl_set_bio(&ssl_data_loc->ctx, connection, (mbedtls_ssl_send_t*)&internal_ssl_write, (mbedtls_ssl_recv_t*)&internal_ssl_read, NULL);
+-
+-	mbedtls_x509_crt_init(&ssl_data_loc->certificate);
+-
+-	int crterr = mbedtls_x509_crt_parse(&ssl_data_loc->certificate, root_cert.data, root_cert.size);
+-	if (crterr < 0) {
+-		debug_info("ERROR: [mbedtls] parsing root cert failed: %d", crterr);
+-		return ret;
+-	}
+-
++	if (usb_lockdown) {
++		mbedtls_ssl_conf_authmode(&ssl_data_loc->config, MBEDTLS_SSL_VERIFY_REQUIRED);
++#if defined(MBEDTLS_SSL_RENEGOTIATION)
++		mbedtls_ssl_conf_renegotiation(&ssl_data_loc->config, MBEDTLS_SSL_RENEGOTIATION_DISABLED);
++#endif
++		mbedtls_ssl_conf_verify(&ssl_data_loc->config, verify_lockdown_peer, &pin);
++		previous_issuer_mode = ipa_x509_allow_empty_issuer(1);
++	} else {
++		mbedtls_ssl_conf_verify(&ssl_data_loc->config, cert_verify_cb, NULL);
++	}
++
++	if (mbedtls_x509_crt_parse(&ssl_data_loc->certificate, root_cert.data, root_cert.size) != 0 ||
++	    (usb_lockdown && mbedtls_x509_crt_parse(&pin.paired, device_cert.data, device_cert.size) != 0))
++		goto mbed_cleanup;
+ 	mbedtls_ssl_conf_ca_chain(&ssl_data_loc->config, &ssl_data_loc->certificate, NULL);
+-
+-	mbedtls_pk_init(&ssl_data_loc->root_privkey);
+-
+ #if MBEDTLS_VERSION_NUMBER >= 0x03000000
+-	int pkerr = mbedtls_pk_parse_key(&ssl_data_loc->root_privkey, root_privkey.data, root_privkey.size, NULL, 0, &_mbedtls_f_rng, NULL);
++	rc = mbedtls_pk_parse_key(&ssl_data_loc->root_privkey, root_privkey.data, root_privkey.size,
++	                          NULL, 0, mbedtls_ctr_drbg_random, &ssl_data_loc->ctr_drbg);
+ #else
+-	int pkerr = mbedtls_pk_parse_key(&ssl_data_loc->root_privkey, root_privkey.data, root_privkey.size, NULL, 0);
+-#endif
+-	if (pkerr < 0) {
+-		debug_info("ERROR: [mbedtls] parsing private key failed: %d (size=%d)", pkerr, root_privkey.size);
+-		return ret;
+-	}
+-
+-	mbedtls_ssl_conf_own_cert(&ssl_data_loc->config, &ssl_data_loc->certificate, &ssl_data_loc->root_privkey);
+-
+-	int return_me = 0;
++	rc = mbedtls_pk_parse_key(&ssl_data_loc->root_privkey, root_privkey.data, root_privkey.size, NULL, 0);
++#endif
++	if (rc != 0 ||
++	    mbedtls_ssl_conf_own_cert(&ssl_data_loc->config, &ssl_data_loc->certificate, &ssl_data_loc->root_privkey) != 0 ||
++	    mbedtls_ssl_setup(&ssl_data_loc->ctx, &ssl_data_loc->config) != 0)
++		goto mbed_cleanup;
++	if (usb_lockdown && mbedtls_ssl_set_hostname(&ssl_data_loc->ctx, NULL) != 0)
++		goto mbed_cleanup;
++	mbedtls_ssl_set_bio(&ssl_data_loc->ctx, connection, (mbedtls_ssl_send_t*)&internal_ssl_write,
++	                    (mbedtls_ssl_recv_t*)&internal_ssl_read, NULL);
+ 	do {
+-		return_me = mbedtls_ssl_handshake(&ssl_data_loc->ctx);
+-	} while (return_me == MBEDTLS_ERR_SSL_WANT_READ || return_me == MBEDTLS_ERR_SSL_WANT_WRITE);
+-
+-	if (return_me != 0) {
+-		debug_info("ERROR during SSL handshake: %d", return_me);
++		rc = mbedtls_ssl_handshake(&ssl_data_loc->ctx);
++	} while (rc == MBEDTLS_ERR_SSL_WANT_READ || rc == MBEDTLS_ERR_SSL_WANT_WRITE);
++	if (rc == 0 && (!usb_lockdown || pin.matched)) {
++		/* The callback context is stack-owned and only used during this handshake. */
++		if (usb_lockdown)
++			mbedtls_ssl_conf_verify(&ssl_data_loc->config, NULL, NULL);
++		connection->ssl_data = ssl_data_loc;
++		ret = IDEVICE_E_SUCCESS;
++	}
++
++mbed_cleanup:
++	if (previous_issuer_mode >= 0)
++		ipa_x509_allow_empty_issuer(previous_issuer_mode);
++	mbedtls_x509_crt_free(&pin.paired);
++	if (ret != IDEVICE_E_SUCCESS) {
+ 		internal_ssl_cleanup(ssl_data_loc);
+ 		free(ssl_data_loc);
+-	} else {
+-		connection->ssl_data = ssl_data_loc;
+-		ret = IDEVICE_E_SUCCESS;
+-		debug_info("SSL mode enabled, %s, cipher: %s", mbedtls_ssl_get_version(&ssl_data_loc->ctx), mbedtls_ssl_get_ciphersuite(&ssl_data_loc->ctx));
+-		debug_info("SSL mode enabled");
+-	}
++	}
++mbed_done:
++	free(root_cert.data);
++	if (root_privkey.data)
++		mbedtls_platform_zeroize(root_privkey.data, root_privkey.size);
++	free(root_privkey.data);
++	free(device_cert.data);
+ #endif
+ 	return ret;
+ }

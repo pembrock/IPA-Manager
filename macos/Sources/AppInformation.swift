@@ -8,8 +8,8 @@ enum AppInformation {
         return build.isEmpty ? version : "\(version) (\(build))"
     }
     static var version: String { version(info: Bundle.main.infoDictionary ?? [:]) }
-    static let backend = "IPA Downloader 4.4.3"
-    static let backendCommit = "83246aeb8a790548eef7ece1bb8d2bc808a3c1bf"
+    static let backend = "IPA Downloader 4.6.5"
+    static let backendCommit = "3c31038ebb54ed761f00a934df1ea70fe852d0ba"
     // Deliberate allowlist: never serialize SavedState, logs, errors, process
     // environment, auth output or Keychain into the clipboard report.
     static func diagnostics(bundle: Bundle = .main) -> String {

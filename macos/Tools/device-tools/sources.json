@@ -1,0 +1,58 @@
+{
+  "libplist": {
+    "file": "libplist.tar.gz",
+    "url": "https://codeload.github.com/libimobiledevice/libplist/tar.gz/fe3dc34dc3484006e12b403f7ceb06f0ad40b6f4",
+    "sha256": "134aa275d0d223826d717cea950dfa853fe40e12b67988020bd444383670a4d2",
+    "ref": "fe3dc34dc3484006e12b403f7ceb06f0ad40b6f4",
+    "autotools_version": "2.8.0"
+  },
+  "libimobiledevice-glue": {
+    "file": "libimobiledevice-glue.tar.gz",
+    "url": "https://codeload.github.com/libimobiledevice/libimobiledevice-glue/tar.gz/1.3.2",
+    "sha256": "1f780f40797e84ee60840a47d828f390071a0fb30501cb9ea092c2e8be6a874d",
+    "ref": "1.3.2",
+    "autotools_version": "1.3.2"
+  },
+  "libusbmuxd": {
+    "file": "libusbmuxd.tar.gz",
+    "url": "https://codeload.github.com/libimobiledevice/libusbmuxd/tar.gz/2.1.1",
+    "sha256": "bcc185615a0f4ba80b617696235a084c64b68a1bf546a1dedd85da6b62b8cfbe",
+    "ref": "2.1.1",
+    "autotools_version": "2.1.1"
+  },
+  "libtatsu": {
+    "file": "libtatsu.tar.gz",
+    "url": "https://codeload.github.com/libimobiledevice/libtatsu/tar.gz/1.0.4",
+    "sha256": "a6169aa678a7404757ac2bc73fe049df73c891a699541280b4336d9bd7794506",
+    "ref": "1.0.4",
+    "autotools_version": "1.0.4"
+  },
+  "libimobiledevice": {
+    "file": "libimobiledevice.tar.gz",
+    "url": "https://codeload.github.com/libimobiledevice/libimobiledevice/tar.gz/fa0f79190142bc309307967c058f89c1b36eb6b8",
+    "sha256": "66de8b4a77f5b54d35780471ecfc89d8e38d0781c9fb5190e0a44bb5de7d3b30",
+    "ref": "fa0f79190142bc309307967c058f89c1b36eb6b8",
+    "autotools_version": "1.4.0-9-gfa0f791",
+    "patch_sha256": "1b3d7fc121dba90d36b94a255b324096344b51c9f7c432219e08cc56021b8cb9"
+  },
+  "ideviceinstaller": {
+    "file": "ideviceinstaller.tar.gz",
+    "url": "https://codeload.github.com/libimobiledevice/ideviceinstaller/tar.gz/1762d5f12fc590b48877aac644ba3bccb72f33f9",
+    "sha256": "50f4ee9c4214d863f112b031d5cfc824471c764e2abe04136c5f94f2ad2bfa16",
+    "ref": "1762d5f12fc590b48877aac644ba3bccb72f33f9",
+    "autotools_version": "1.2.0"
+  },
+  "libzip": {
+    "file": "libzip.tar.gz",
+    "url": "https://codeload.github.com/nih-at/libzip/tar.gz/v1.11.4",
+    "sha256": "4844595615e2436e3cf1ed46a1b260fbdaf8b8fa8f2b594e8b5d8162c696b8b2",
+    "ref": "v1.11.4"
+  },
+  "mbedtls": {
+    "file": "mbedtls-full.tar.bz2",
+    "url": "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.7/mbedtls-3.6.7.tar.bz2",
+    "sha256": "a7e8bcbec0e6f761b4af24f25677626b35f762f68eef79c08677a363212d11f6",
+    "ref": "mbedtls-3.6.7",
+    "patch_sha256": "392a2ffab878082fd49935b7c65b7802cb41ec2be542cbc1ee44974b38ee19c7"
+  }
+}

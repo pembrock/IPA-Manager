@@ -1,18 +1,30 @@
-# Происхождение и распространение инструментов для iPhone
+# USB-инструменты для IPA Manager 0.2.0 (4)
 
-Чистый репозиторий содержит код приложения, уведомления и контрольные суммы. Для локальной сборки скрипт скачивает официальный IPA Downloader 4.4.3 и проверяет SHA-256 всего архива и каждого извлекаемого файла по macos/UPSTREAM.lock.json. Приложение сохраняет устройство сборки и использует те же байты двух архитектур.
+Исходная база приложения — 417a251. Неизменённый ipatool-cpp 1.3.8 берётся из IPA Downloader 4.6.5 по UPSTREAM.lock.json. Инструменты iPhone собираются независимо из восьми архивов, перечисленных в [sources.json](../macos/Tools/device-tools/sources.json). На машине сборки нужны Apple Silicon, Xcode с SDK macOS 27, Python 3.9+, GNU Autoconf, Automake, GNU Libtool (glibtoolize), pkg-config и CMake. Проверенные версии перечислены в [toolchain-reference.txt](../macos/Tools/device-tools/toolchain-reference.txt). Используйте путь без пробелов для Autotools и среду с доступом к sysctl kern.argmax.
 
-| Компонент | Данные о версии | Лицензия и кандидат на соответствующие исходники |
-| --- | --- | --- |
-| ideviceinstaller | 1.2.0, строка в arm64 | GPL-2.0-or-later, [upstream 1.2.0](https://github.com/libimobiledevice/ideviceinstaller/commit/1762d5f12fc590b48877aac644ba3bccb72f33f9) |
-| idevice_id, ideviceinfo | утилиты libimobiledevice, точные revisions бинарников не установлены | GPL-2.0-or-later, [upstream libimobiledevice](https://github.com/libimobiledevice/libimobiledevice) |
-| libimobiledevice | 1.4.0-9-gfa0f791, строка в arm64 | LGPL-2.1-or-later, [upstream fa0f791](https://github.com/libimobiledevice/libimobiledevice/commit/fa0f79190142bc309307967c058f89c1b36eb6b8) |
-| libplist | 2.8.0, строка в arm64 | LGPL-2.1-or-later, [upstream 2.8.0](https://github.com/libimobiledevice/libplist/commit/fe3dc34dc3484006e12b403f7ceb06f0ad40b6f4) |
+## Сборка из чистого клона
 
-В статических символах ранее обнаружены libusbmuxd, libimobiledevice-glue, Mbed TLS 3.6.7 и libzip. См. [уведомления](../macos/Resources/ThirdPartyNotices/README.md) для ссылок и лицензий. Все три указанных коммита подтверждены через GitHub API официальных репозиториев. Происхождение подтверждается для поставщика архива и конкретных байтов. Достоверной привязки всех бинарников обеих архитектур к приведённым коммитам нет.
+Команды выполняются в macos. Выходной каталог USB-сборки должен быть новым. При наличии локальных архивов добавьте к build.py параметр --cache с путём к каталогу archives. Для локального архива IPA Downloader передайте путь к ZIP первым аргументом prepare-device-tools.py.
 
-У поставщика нужно запросить точные ревизии каждого прямого и транзитивного компонента, локальные патчи, скрипты сборки и конфигурацию для обеих архитектур, версии инструментов и SDK, флаги и способ статического или динамического связывания. Также нужны материалы для перелинковки там, где этого требует выбранный способ соблюдения LGPL. Архив и текущие уведомления не позволяют подтвердить наличие этих материалов. Само совпадение строки версии не доказывает воспроизводимость.
+```sh
+Tools/prepare-sparkle.sh
+Tools/prepare-runtime.sh
+python3 Tools/device-tools/build.py build/arm64 --arch arm64
+python3 Tools/device-tools/recovery/check-patches.py build/arm64/archives
+python3 Tools/prepare-device-tools.py --arm-build build/arm64
+xcodebuild -project 'IPA Manager.xcodeproj' -scheme 'IPA Manager' -configuration Debug -derivedDataPath .DerivedData build
+python3 Tools/check-bundle.py '.DerivedData/Build/Products/Debug/IPA Manager.app'
+Tools/check-local.sh
+Tools/build-app.sh
+Tools/device-tools/check-arm64.sh build/arm64 'build/IPA Manager.app/Contents/Resources/MainApp/macOS_arm64'
+```
 
-Для распространения GPL-компонентов нужно предоставить соответствующие исходники и скрипты сборки способом, предусмотренным лицензией. Для LGPL-библиотек нужно предоставить предусмотренные лицензией исходники и обеспечить замену библиотеки совместимой модифицированной версией. Если динамическая замена ограничена или библиотека статически связана, следует проверить применимые условия LGPL 2.1 §6, в том числе предоставление объектных файлов или другого разрешённого способа перелинковки. Проверка должна учитывать подпись вложенного кода и не ограничиваться наличием dylib в bundle.
+Без --arm-build подготовка сама вызывает build.py во временном каталоге. Вариант выше сохраняет заголовки для теста и архивы для упаковки. Для автономного комплекта исходников USB используйте Tools/device-tools/package-source.sh build/arm64 device-sources.tar.gz. Хеши отдельных Mach-O после повторной компиляции могут меняться. Для каждой сборки stage.py формирует новый DEVICE-02-runtime.json. Эталонный снимок этой сборки хранится в docs/RECOVERY-03-runtime.json. Проверка сверяет конкретный комплект с его собственным манифестом и закреплёнными хешами исходников и CLI.
 
-Если upstream не предоставит материалы, соберите инструменты самостоятельно из официальных репозиториев с зафиксированными коммитами, патчами, конфигурацией и хэшами. Сохраните исходники, лицензии, скрипты, инструкции воспроизведения и материалы LGPL. Проверьте ABI, зависимости, путь загрузки, возможность замены библиотек и поведение команд. Затем повторите аудит подписи и тесты приложения с новым набором. Эта работа не меняет IPA Downloader 4.4.3 и не входит в текущую публикацию исходников.
+## История и ограничения
+
+Скрипт recovery/check-patches.py воспроизводит оба патча DEVICE-01.1 в одноразовой копии и сверяет SHA-256.
+
+Только для USBMUXD на порту 62078 патчи разрешают пустой issuer в текущем потоке на время операции и требуют совпадения публичного ключа с DeviceCertificate существующей пары. Синтетическая проверка использует временный сокет и тестовые сертификаты. Не запускайте lockdown-probe напрямую для офлайн-теста. Для Release выключен внешний путь к CLI. В Debug разработчик может явно задать IPA_MANAGER_DEVICE_TOOLS_DIR.
+
+Лицензии из исходных деревьев добавляются при подготовке приложения. Mbed TLS используется по варианту GPL-2.0-or-later. Исходные данные для сборки и замены библиотек описаны в Tools/device-tools/README.md. Локальная ad hoc сборка не публикуется.

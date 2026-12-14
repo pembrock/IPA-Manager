@@ -5,14 +5,7 @@ python3 Tests/fixtures.py
 xcrun swiftc -parse-as-library -module-cache-path .DerivedData/TestModuleCache Sources/Models.swift Sources/ProcessService.swift Sources/IPAInspector.swift Tests/LocalChecks.swift -o /tmp/ipa-manager-local-checks
 /tmp/ipa-manager-local-checks
 Runtime/pwsh/pwsh -NoLogo -NoProfile -File Tests/HistoryChecks.ps1
-python3 - <<'PY'
-import hashlib,json
-from pathlib import Path
-lock=json.load(open('UPSTREAM.lock.json'))
-for name,expected in lock['downloader']['binaries'].items():
-    assert hashlib.sha256(Path('Resources',name).read_bytes()).hexdigest()==expected,name
-print('PASS: unchanged pinned macOS binaries')
-PY
+python3 Tools/device-tools/verify-runtime.py
 
 xcrun swiftc -parse-as-library -module-cache-path .DerivedData/TestModuleCache Sources/ProcessService.swift Sources/LoginPrompts.swift Tests/LoginChecks.swift -o /tmp/ipa-login-checks
 /tmp/ipa-login-checks
@@ -26,3 +19,9 @@ xcrun swiftc -parse-as-library -module-cache-path .DerivedData/TestModuleCache S
 
 xcrun swiftc -parse-as-library -module-cache-path .DerivedData/TestModuleCache Sources/EmptyStatePresentation.swift Tests/EmptyStateChecks.swift -o /tmp/ipa-empty-state-checks
 /tmp/ipa-empty-state-checks
+
+xcrun swiftc -parse-as-library -module-cache-path .DerivedData/TestModuleCache Sources/ProcessService.swift Tests/BackendChecks.swift -o .DerivedData/backend-checks
+home_dir=$(mktemp -d)
+trap 'rm -rf "$home_dir"' EXIT
+HOME="$home_dir" CFFIXED_USER_HOME="$home_dir" .DerivedData/backend-checks "$PWD/Resources/MainApp/macOS_arm64/ipatool-cpp-macOS-arm64" "$home_dir"
+python3 Tests/check-model.py

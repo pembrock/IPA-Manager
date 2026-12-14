@@ -1,26 +1,17 @@
-# v0.1.0-functional
+# Принятая версия IPA Manager для macOS
 
-Первый функциональный baseline, подтверждённый пользователем 10 ноября 2026 года. Runtime: оригинальный IPA Downloader **4.4.0**.
+**0.2.0 (4) · Apple Silicon · ручная приёмка PASS 7/7**
 
-| Live-сценарий | Статус | Основание |
-|---|---|---|
-| Apple Account login | PASS | Подтверждение пользователя |
-| Relogin | PASS | Подтверждение пользователя |
-| История приложений | PASS | Подтверждение пользователя |
-| Скачивание IPA | PASS | Подтверждение пользователя |
-| Обнаружение iPhone | PASS | Подтверждение пользователя |
-| Установка IPA на iPhone | PASS | Подтверждение пользователя |
+Пользователь подтвердил все семь сценариев. Результат зафиксирован 14 декабря 2026 года.
 
-Это подтверждение именно перечисленных сценариев, не всех вариантов каждого flow. Отдельные purchase, selected-version download, 2FA, multi-account, Wi-Fi, batch, logout и другие не перечисленные возможности не отмечаются как PASS. Исторические ограничения сохранены в README и PARITY.
+| Сценарий | Результат |
+|---|---|
+| Запуск SwiftUI и открытие настроек | PASS |
+| Вход в Apple Account и восстановление сессии | PASS |
+| Загрузка истории покупок | PASS |
+| Скачивание последней версии IPA | PASS |
+| Выбор и скачивание старых версий IPA | PASS |
+| Обнаружение iPhone по USB | PASS |
+| Установка IPA на iPhone | PASS |
 
-Production-код: commit `095ddd2a00227714f612c8104bf31c738c36c268`. Фиксирующий тег указывает на последующий документационный commit с теми же production-исходниками. При фиксации исходное рабочее дерево было чистым; инкрементальная Release-сборка завершилась без SwiftCompile/SwiftEmitModule. Проверено побайтовое соответствие текущей `build/IPA Manager.app` результату Release и хэшей macOS runtime исходному lock-файлу. Повторные live-операции и полная регрессия не запускались.
-
-Сохранённая рабочая копия вне обычного build-каталога:
-
-`Releases/v0.1.0-functional/IPA Manager.app`
-
-Копия побайтно сверена с рабочей .app, включая targets symlinks. Рядом находятся `app-files.sha256.json` и `baseline.json` с provenance сборки и Git commit/tag. Каталог Releases исключён из Git: это локальный архив приложения, следующие обычные сборки его не перезаписывают. Исходники, lock и документация фиксируются Git-тегом `v0.1.0-functional`.
-
-Сообщение аннотированного тега:
-
-> IPA Manager macOS — first live-verified functional baseline
+Локальный тег `v0.2.0-build4-functional` указывает на `aebf7ba01010e1879c294bf974a3c6cd9c584d06` в ветке `codex/backend-4.6.5`. Версии компонентов закреплены в [UPSTREAM.lock.json](../macos/UPSTREAM.lock.json) — IPA Downloader 4.6.5 и ipatool-cpp 1.3.8. См. также [рецепт сборки USB](DEVICE-TOOLS.md), [манифест принятой сборки](RECOVERY-03-runtime.json). Ручная приёмка проведена после RECOVERY-03.

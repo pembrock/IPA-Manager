@@ -66,7 +66,7 @@ struct DashboardView: View {
                     ShellCard { DisclosureGroup(model.t("Предупреждения автора", "Author notices")) { Text(model.warning).font(.callout).textSelection(.enabled).padding(.top, 8) } }
                 }
                 HStack {
-                    Text("IPA Downloader 4.4.3").font(.caption).foregroundStyle(.secondary)
+                    Text("IPA Downloader 4.6.5").font(.caption).foregroundStyle(.secondary)
                     Spacer()
                     Link(model.t("Об оригинальном проекте", "About the original project"), destination: URL(string: "https://github.com/kda2495/IPA_Downloader")!).font(.caption)
                 }

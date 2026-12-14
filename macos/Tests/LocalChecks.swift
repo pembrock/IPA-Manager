@@ -1,6 +1,21 @@
 import Foundation
 @main struct LocalChecks {
     static func main() async throws {
+        let home = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: home) }
+        let a = ["account": Data("A".utf8), "adi-state": Data("A-state".utf8), "storefront": Data("US".utf8)]
+        let b = ["account": Data("B".utf8), "cookies": Data("cookie-B".utf8)]
+        for expected in [a, b, b.merging(["adi-state": Data("B-state".utf8)]) { _, new in new }, a, [:], b] {
+            try AccountSession.replace(expected, at: home)
+            let restored = try AccountSession.read(home)
+            precondition(restored == expected)
+        }
+        precondition(AccountSession.field("storefront", in: #"email=a@b name=A storefront="US""#) == "US")
+        precondition(AccountSession.field("email", in: #"{"email":"a@b"}"#) == "a@b")
+        precondition(AccountSession.field("releaseDate", in: "releaseDate=2025-03-01, displayVersion=1.0") == "2025-03-01")
+        let legacy = StoreApp.legacyHistory("Film: 10 Movie (HD) 09.09.2025\nClip: 11 Video\nТест: 12 iOS App 09.09.2025")
+        precondition(legacy.map(\.id) == ["12"] && legacy[0].purchaseDate == "09.09.2025")
+        print("PASS: A/B/empty/restore ADI, cookies, storefront, auth and version fields, legacy media")
         let parser = InstallationOutput()
         parser.consume("Copying 'sample' to device...\n")
         precondition(parser.snapshot().fraction == nil && !parser.snapshot().installing)
