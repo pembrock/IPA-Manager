@@ -2,10 +2,10 @@
 
 IPA Manager для macOS и Windows работает с историей покупок Apple Account и локальной библиотекой IPA. Можно выбрать версию приложения, скачать IPA и установить совместимый файл на iPhone.
 
-| Платформа | Принятая версия | Сборка |
+| Платформа | Версия исходников | Сборка |
 |---|---|---|
-| macOS 27.0+ · Apple Silicon | [0.2.0 (4) · PASS 7/7](docs/FUNCTIONAL_BASELINE.md) | [macOS](macos/README.md) |
-| Windows 11 24H2+ · x64 | [0.2.0 R1 · PASS 8/8](windows/docs/WINDOWS_FUNCTIONAL_BASELINE.md) | [Windows](windows/README.md) |
+| macOS 27.0+ · Apple Silicon | 0.2.0 (4) | [macOS](macos/README.md) |
+| Windows 11 24H2+ · x64 | 0.2.0 R1 | [Windows](windows/README.md) |
 
 Обе версии используют [IPA Downloader 4.6.5](https://github.com/kda2495/IPA_Downloader/releases/tag/4.6.5) и ipatool-cpp 1.3.8. Для истории и загрузок нужен Apple Account. Локальные IPA можно импортировать в режиме Installer. Для установки подключите разблокированный iPhone по USB и подтвердите доверие компьютеру.
 
